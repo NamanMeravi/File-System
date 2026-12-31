@@ -1,9 +1,10 @@
 import { formatSize, getFileKind, countLabel } from "@/lib/files";
+import { useDropTarget } from "@/hooks/useDropTarget";
 import { useFileSource } from "@/hooks/useFileSource";
 import FolderIcon from "./FolderIcon";
 import ItemMenu from "./ItemMenu";
 
-// One file or folder in the grid.
+// One file or folder in the grid. You can drag any tile, and drop on folders.
 export default function ItemTile({
   item,
   contents,
@@ -12,20 +13,41 @@ export default function ItemTile({
   onDownload,
   onRename,
   onDelete,
+  isDragged,
+  onDragStart,
+  onDragEnd,
+  canDrop,
+  onDrop,
 }) {
   const isFolder = item.type === "folder";
+  const { isOver, dropProps } = useDropTarget(isFolder && canDrop, onDrop);
+
+  function handleDragStart(event) {
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", item.name); // Firefox needs some data
+    onDragStart();
+  }
 
   return (
-    <li className="group relative">
+    <li
+      draggable
+      onDragStart={handleDragStart}
+      onDragEnd={onDragEnd}
+      className={`group relative ${isDragged ? "opacity-40" : ""}`}
+    >
       <button
+        {...dropProps}
         onClick={onOpen}
         title={item.name}
-        className="flex h-full w-full flex-col items-center rounded-xl px-3 pt-5 pb-3 text-center hover:bg-tint"
+        className={`flex h-full w-full flex-col items-center rounded-xl px-3 pt-5 pb-3 text-center ${
+          isOver ? "bg-manila-light/40 ring-2 ring-manila-dark" : "hover:bg-tint"
+        }`}
       >
         <span className="mb-3 flex h-24 items-center justify-center">
           {isFolder ? (
             <FolderIcon
               className="w-28"
+              isOpen={isOver}
               sheetColors={contents.map((child) =>
                 child.type === "folder" ? "#d9962a" : getFileKind(child.name).color,
               )}

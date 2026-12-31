@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { deleteItems, loadItems, saveItem } from "@/lib/storage";
 import { bfs, getChildren, getFreeName } from "@/lib/tree";
 
-// Holds every file and folder, and the four things you can do with them.
+// Holds every file and folder, and the things you can do with them.
 // Each action saves to IndexedDB first, then updates the screen.
 export function useDrive() {
   const [items, setItems] = useState([]);
@@ -91,18 +91,32 @@ export function useDrive() {
     setIsUploading(false);
   }
 
-  async function renameItem(item, name) {
-    const siblings = getChildren(items, item.parentId).filter(
+  // Saves an item again with some of its details changed.
+  async function updateItem(item, changes) {
+    const updated = { ...item, ...changes };
+    const siblings = getChildren(items, updated.parentId).filter(
       (sibling) => sibling.id !== item.id,
     );
+    updated.name = getFreeName(siblings, updated.name);
+
     try {
-      const renamed = await saveItem({ ...item, name: getFreeName(siblings, name) });
+      const saved = await saveItem(updated);
       setItems((current) =>
-        current.map((existing) => (existing.id === item.id ? renamed : existing)),
+        current.map((existing) => (existing.id === item.id ? saved : existing)),
       );
     } catch {
-      setError(`"${item.name}" couldn't be renamed. Your browser storage may be full.`);
+      setError(`"${item.name}" couldn't be changed. Your browser storage may be full.`);
     }
+  }
+
+  function renameItem(item, name) {
+    return updateItem(item, { name });
+  }
+
+  // Moving only changes the parent. Everything inside a moved folder still
+  // points to that folder, so it comes along without being touched.
+  function moveItem(item, folderId) {
+    return updateItem(item, { parentId: folderId });
   }
 
   // Cascade delete: BFS finds everything inside the folder, at every level,
@@ -126,6 +140,7 @@ export function useDrive() {
     createFolder,
     uploadFiles,
     renameItem,
+    moveItem,
     deleteItem,
   };
 }

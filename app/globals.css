@@ -1,14 +1,16 @@
 @import "tailwindcss";
 
-/* The colours of the app: a green desk, white paper and manila folders.
+/* The colours of the app: a light blue desk, white paper and yellow folders.
    Each one becomes a Tailwind class, e.g. --color-desk gives bg-desk. */
 @theme {
-  --color-desk: #17483d;
-  --color-desk-light: #2c6757;
+  --color-desk: #c7e4fb;
+  --color-desk-dark: #a5d1f4;
+  --color-primary: #1c5fa8;
+  --color-primary-dark: #154a85;
   --color-paper: #ffffff;
-  --color-tint: #e8f1ed;
-  --color-ink: #14251f;
-  --color-muted: #566860;
+  --color-tint: #eaf4fd;
+  --color-ink: #10263b;
+  --color-muted: #486076;
   --color-manila: #f6be4b;
   --color-manila-light: #ffd172;
   --color-manila-dark: #d9962a;
@@ -31,11 +33,6 @@ button:disabled {
 
 /* A clear outline for people who use the keyboard. */
 :focus-visible {
-  outline: 3px solid var(--color-manila);
+  outline: 3px solid var(--color-primary);
   outline-offset: 2px;
-}
-
-main :focus-visible,
-dialog :focus-visible {
-  outline-color: var(--color-desk);
 }

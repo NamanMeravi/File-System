@@ -18,7 +18,7 @@ export default function PreviewDialog({ item, onClose }) {
         </button>
         <button
           onClick={() => downloadFile(item)}
-          className="flex h-11 items-center gap-2 rounded-lg bg-desk px-4 font-semibold text-white hover:bg-desk-light"
+          className="flex h-11 items-center gap-2 rounded-lg bg-primary px-4 font-semibold text-white hover:bg-primary-dark"
         >
           <FaDownload /> Download
         </button>

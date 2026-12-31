@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDrive } from "@/hooks/useDrive";
 import { countLabel, downloadFile, formatSize } from "@/lib/files";
-import { getChildren, getPath, ROOT_ID, searchItems } from "@/lib/tree";
+import { canMove, getChildren, getPath, ROOT_ID, searchItems } from "@/lib/tree";
 import DeleteDialog from "./DeleteDialog";
 import DropZone from "./DropZone";
 import EmptyState from "./EmptyState";
@@ -13,6 +13,7 @@ import ItemTile from "./ItemTile";
 import NameDialog from "./NameDialog";
 import PreviewDialog from "./PreviewDialog";
 import TopBar from "./TopBar";
+import ClickSpark from "./react-bits/ClickSpark";
 
 export default function Drive() {
   const drive = useDrive();
@@ -33,6 +34,10 @@ export default function Drive() {
   // Which dialog is open, and for which item: { name: "rename", item }
   const [dialog, setDialog] = useState(null);
   const closeDialog = () => setDialog(null);
+
+  // The item being dragged right now, or null.
+  const [draggedItem, setDraggedItem] = useState(null);
+  const sparks = useRef(null);
 
   const visibleItems = isSearching
     ? searchItems(items, query)
@@ -67,6 +72,22 @@ export default function Drive() {
     drive.createFolder(name, folderId);
   }
 
+  function canDropOn(id) {
+    return draggedItem !== null && canMove(items, draggedItem, id);
+  }
+
+  function dropOn(id, event) {
+    drive.moveItem(draggedItem, id);
+    setDraggedItem(null);
+    sparks.current.spark(event.clientX, event.clientY);
+  }
+
+  let status = countLabel(visibleItems.length, "item");
+  if (isSearching) status = `${countLabel(visibleItems.length, "result")}, closest to My Drive first`;
+  if (draggedItem) {
+    status = tabs.length > 1 ? "Drop it on a folder, or on a tab above" : "Drop it on a folder";
+  }
+
   return (
     <>
       <DropZone folderName={folderName} onDropFiles={upload}>
@@ -78,7 +99,12 @@ export default function Drive() {
           isUploading={drive.isUploading}
         />
 
-        <FolderTabs tabs={tabs} onOpen={openFolder} />
+        <FolderTabs
+          tabs={tabs}
+          onOpen={openFolder}
+          canDropOn={canDropOn}
+          onDropOn={dropOn}
+        />
 
         <main className="flex-1 rounded-b-2xl bg-paper p-4 sm:rounded-tr-2xl sm:p-6">
           <h1 className="sr-only">{tabs.at(-1).name}</h1>
@@ -102,9 +128,7 @@ export default function Drive() {
           {visibleItems.length > 0 && (
             <>
               <p role="status" className="mb-4 text-muted">
-                {isSearching
-                  ? `${countLabel(visibleItems.length, "result")}, closest to My Drive first`
-                  : countLabel(visibleItems.length, "item")}
+                {status}
               </p>
               <ul className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-2 gap-y-4 sm:gap-x-4">
                 {visibleItems.map((item) => (
@@ -117,6 +141,11 @@ export default function Drive() {
                     onDownload={() => downloadFile(item)}
                     onRename={() => setDialog({ name: "rename", item })}
                     onDelete={() => setDialog({ name: "delete", item })}
+                    isDragged={draggedItem?.id === item.id}
+                    onDragStart={() => setDraggedItem(item)}
+                    onDragEnd={() => setDraggedItem(null)}
+                    canDrop={canDropOn(item.id)}
+                    onDrop={(event) => dropOn(item.id, event)}
                   />
                 ))}
               </ul>
@@ -124,11 +153,22 @@ export default function Drive() {
           )}
         </main>
 
-        <footer className="pt-3 text-sm text-white/80">
+        <footer className="pt-3 text-sm text-muted">
           {countLabel(files.length, "file")}, {formatSize(totalSize)}. Saved only
           in this browser.
         </footer>
       </DropZone>
+
+      {/* A small burst of sparks where an item is dropped. It covers the page
+          but ignores the mouse, so it never gets in the way of a click. */}
+      <ClickSpark
+        ref={sparks}
+        className="pointer-events-none fixed! inset-0 z-40"
+        sparkColor={["#f6be4b", "#d9962a", "#1c5fa8"]}
+        sparkRadius={40}
+        sparkCount={12}
+        sparkWidth={3}
+      />
 
       {dialog?.name === "new-folder" && (
         <NameDialog

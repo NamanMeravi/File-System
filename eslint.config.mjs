@@ -10,6 +10,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Library code copied from reactbits.dev:
+    "components/react-bits/**",
   ]),
 ]);
 

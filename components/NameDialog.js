@@ -40,7 +40,7 @@ export default function NameDialog({ title, startName = "", buttonText, onSave, 
           </button>
           <button
             disabled={name.trim() === ""}
-            className="h-11 rounded-lg bg-desk px-4 font-semibold text-white hover:bg-desk-light disabled:opacity-50"
+            className="h-11 rounded-lg bg-primary px-4 font-semibold text-white hover:bg-primary-dark disabled:opacity-50"
           >
             {buttonText}
           </button>

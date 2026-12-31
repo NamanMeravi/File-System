@@ -7,7 +7,8 @@ const SHEETS = [
   { x: 62, y: 16, tilt: 7 },
 ];
 
-export default function FolderIcon({ sheetColors = [], className = "" }) {
+// isOpen lifts the sheets and lowers the front, ready for something to drop in.
+export default function FolderIcon({ sheetColors = [], isOpen = false, className = "" }) {
   return (
     <svg viewBox="0 0 120 96" className={className} aria-hidden="true">
       {/* Back of the folder, with its tab */}
@@ -17,7 +18,11 @@ export default function FolderIcon({ sheetColors = [], className = "" }) {
       />
 
       {/* The sheets slide up a little when you hover the tile */}
-      <g className="transition-transform duration-200 group-hover:-translate-y-1.5 motion-reduce:transition-none">
+      <g
+        className={`transition-transform duration-200 motion-reduce:transition-none ${
+          isOpen ? "-translate-y-2.5" : "group-hover:-translate-y-1.5"
+        }`}
+      >
         {sheetColors.slice(0, 3).map((color, index) => {
           const { x, y, tilt } = SHEETS[index];
           return (
@@ -31,11 +36,17 @@ export default function FolderIcon({ sheetColors = [], className = "" }) {
       </g>
 
       {/* Front of the folder */}
-      <path
-        d="M4 46a7 7 0 0 1 7-7.5h98a7 7 0 0 1 7 7.5l-3 35a8 8 0 0 1-8 7H15a8 8 0 0 1-8-7z"
-        className="fill-manila"
-      />
-      <path d="M11 38.5h98a7 7 0 0 1 7 7.5l-.2 2H4.2L4 46a7 7 0 0 1 7-7.5z" className="fill-manila-light" />
+      <g
+        className={`origin-bottom transition-transform duration-200 motion-reduce:transition-none ${
+          isOpen ? "scale-y-80" : ""
+        }`}
+      >
+        <path
+          d="M4 46a7 7 0 0 1 7-7.5h98a7 7 0 0 1 7 7.5l-3 35a8 8 0 0 1-8 7H15a8 8 0 0 1-8-7z"
+          className="fill-manila"
+        />
+        <path d="M11 38.5h98a7 7 0 0 1 7 7.5l-.2 2H4.2L4 46a7 7 0 0 1 7-7.5z" className="fill-manila-light" />
+      </g>
     </svg>
   );
 }

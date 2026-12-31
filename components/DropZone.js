@@ -36,7 +36,7 @@ export default function DropZone({ folderName, onDropFiles, children }) {
           onDrop={handleDrop}
           className="fixed inset-0 z-30 grid place-items-center bg-desk p-6"
         >
-          <p className="pointer-events-none grid size-full place-items-center rounded-2xl border-4 border-dashed border-manila text-center text-3xl font-bold text-white wrap-anywhere">
+          <p className="pointer-events-none grid size-full place-items-center rounded-2xl border-4 border-dashed border-primary text-center text-3xl font-bold wrap-anywhere">
             Drop to add to {folderName}
           </p>
         </div>
